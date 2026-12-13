@@ -39,19 +39,19 @@
 
 ## Задачи
 
-- [ ] **1. Модель и миграции.** Tenant-миграция: `automations(id, name, enabled, table_id, trigger jsonb,
+- [x] **1. Модель и миграции.** Tenant-миграция: `automations(id, name, enabled, table_id, trigger jsonb,
   condition jsonb, actions jsonb, created_by, created_at, updated_at)`, `automation_runs(id, automation_id,
   record_id, job_id, status, depth, started_at, finished_at, log jsonb, error)`, `notifications(id, user_id, text,
   table_id, record_id, read_at, created_at)`, `tenant_secrets`, `users.is_system` + служебный пользователь.
   Platform-миграция: `automation_jobs(id, tenant_id, automation_id, record_id, event_id, run_at, depth, attempts,
   status, locked_until, created_at)` + индекс по `(status, run_at)`. Действие `automations.manage` в словаре прав.
   Тесты: миграции идемпотентны; служебный пользователь не в списке участников и не входит в систему.
-- [ ] **2. `core/automation` (чистый код).** Типы JSON: `Trigger` (`record_created`, `record_updated{fields?}`,
+- [x] **2. `core/automation` (чистый код).** Типы JSON: `Trigger` (`record_created`, `record_updated{fields?}`,
   `stage_changed{from?,to?}`, `assigned`, `comment_added`, `invoked`), `Condition` (дерево `all/any/not` + сравнение
   поля оператором), `Action` (8 видов из спека). `validate(automation, snapshot) -> Vec<Problem>` (поля/этапы по id
   существуют, типы значений совместимы, цель отложенного запуска — автоматизация той же компании). `evaluate(cond,
   values) -> bool`. Подстановка `{{field:<id>}}`, `{{record.id}}`, `{{secret.NAME}}`. Юнит-тесты на каждое.
-- [ ] **3. Outbox.** Функция-триггер `kc_enqueue_automations()` на `sys_events` (создаётся tenant-миграцией),
+- [x] **3. Outbox.** Функция-триггер `kc_enqueue_automations()` на `sys_events` (создаётся tenant-миграцией),
   глубина через `kc.automation_depth`. Тесты: создание/переход/назначение/комментарий ставят задачу; откат
   транзакции перехода ⇒ задачи нет; выключенная автоматизация и чужая таблица ⇒ нет; превышение глубины ⇒ запуск
   `depth_exceeded`.
