@@ -214,10 +214,10 @@ inputs.tsx, dry-run.tsx}`, new `components/admin/automations/hook.tsx`.
 
 **Interfaces — Consumes:** Task 1 JSON shapes; Task 2 hook API; Task 3 check body `{"request": …}`.
 
-- [ ] **Step 1: failing vitest tests:** form ⇄ JSON for the webhook trigger (all check kinds, defaults), request
+- [x] **Step 1: failing vitest tests:** form ⇄ JSON for the webhook trigger (all check kinds, defaults), request
   conditions in the flat list (`Из запроса: путь`), `Source::Request` rows, `find_record` action, `current` flag;
   pre-send check flags an empty request path and an empty secret name; trigger summary «Входящий запрос POST».
-- [ ] **Step 2–4:** implement:
+- [x] **Step 2–4:** implement:
   - trigger picker option «Входящий HTTP-запрос» with method, check radio (key / header with header name + secret
     select from `/admin/secrets` / HMAC with secret + format), IPs textarea (one per line), per-minute number,
     respond radio; for a saved automation the hook block: full URL (`location.origin + path`), «Скопировать»,
@@ -232,7 +232,7 @@ inputs.tsx, dry-run.tsx}`, new `components/admin/automations/hook.tsx`.
     `{"request": {"body", "query", "headers": {}}}`;
   - problem codes from Task 1 with Russian text; HMAC help text with the signing recipe (header names and
     `HMAC(секрет, время + "." + тело)`), GitHub format note «без защиты от повтора».
-- [ ] gates green; Playwright smoke: create webhook automation, copy URL, `curl` it with HMAC, record appears,
+- [x] gates green; Playwright smoke: create webhook automation, copy URL, `curl` it with HMAC, record appears,
   journal shows the run with the request. **Step 5:** commit "frontend: inbound request trigger".
 
 ### Task 6: Docs
@@ -242,7 +242,7 @@ inputs.tsx, dry-run.tsx}`, new `components/admin/automations/hook.tsx`.
 api.md` if it lists routes, `docs/product/requirements.md` (AUTO-8…), `docs/frontend/screens.md`; tenset repo:
 tick this plan, note in Plan 3 follow-ups that «Публичная форма» remains.
 
-- [ ] write; commit "Docs: inbound webhook trigger (ADR-0026)"; push both repos.
+- [x] write; commit "Docs: inbound webhook trigger (ADR-0026)"; push both repos.
 
 ## Progress
 
@@ -250,4 +250,7 @@ tick this plan, note in Plan 3 follow-ups that «Публичная форма»
   path is exempt from the CSRF header; `platform.webhooks` key is `(tenant_id, automation_id)`; the first key
   generation is random (switching an automation away from webhook and back does not revive an old URL); refusals
   answer `401 unauthenticated`; request conditions use the existing operator names (`icontains`).
-- Task 6: ADR-0026, AUTO-8/9, automations page done; screens.md follows the frontend.
+- Task 5 done (`e8ba817`): editor, hook block, request rows, «Найти запись», dry run with a sample request; e2e
+  with a real HMAC-signed curl passed (record created, replay and bad signature → 401, rotation, journal).
+- Task 6 done: ADR-0026, AUTO-8/9, automations page, screens. The journal API now returns the stored request.
+- Later: «Публичная форма» (AUTO-9), multipart uploads, webhook triggers in templates.
