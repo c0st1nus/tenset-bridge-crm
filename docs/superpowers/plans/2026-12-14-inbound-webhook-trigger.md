@@ -78,7 +78,7 @@ to `king_crm/`.
 - validate: new codes `no_request`, `needs_record`, `bad_method`, `bad_ip`, `bad_rate`, `bad_header`,
   `bad_secret_name`, `bad_path`.
 
-- [ ] **Step 1: failing tests** in `model.rs`/`eval.rs`/`validate.rs` test modules:
+- [x] **Step 1: failing tests** in `model.rs`/`eval.rs`/`validate.rs` test modules:
   - `webhook_trigger_round_trips` — the JSON above (with `check: {"type":"hmac","secret":"SITE"}`) parses, defaults
     `perMinute` 60, `respond` accepted, `format` kc, serializes back equal.
   - `request_paths_and_text` — `request_value(&json!({"body":{"a":[{"b":5}]},"header":{"x-d":"1"}}), "body.a.0.b")
@@ -97,13 +97,13 @@ to `king_crm/`.
     `bad_secret_name`; webhook in a template — n/a here.
   - Record-needing actions: `set_fields`, `change_stage`, `assign`, `schedule`, `notify` with any person other than
     `User`, `create_record` with `linkField`, templates using `{{field:…}}` or `{{record.id}}`, `Source::From`.
-- [ ] **Step 2:** run `SQLX_OFFLINE=true cargo test --lib automation` — FAIL.
-- [ ] **Step 3:** implement. Validation walks actions with `has_record = !webhook`; `find_record` (field must be a
+- [x] **Step 2:** run `SQLX_OFFLINE=true cargo test --lib automation` — FAIL.
+- [x] **Step 3:** implement. Validation walks actions with `has_record = !webhook`; `find_record` (field must be a
   live, non-computed field of the automation table, value a valid template) and `create_record{current}` (table
   must be the automation table) set it. IP entries parse as `IpAddr` or `ipnet`-free manual CIDR (`addr/len`,
   len ≤ 32/128) — no new dependency.
-- [ ] **Step 4:** tests pass; `cargo clippy` clean.
-- [ ] **Step 5:** commit "Automations: webhook trigger model, request conditions and placeholders, find_record".
+- [x] **Step 4:** tests pass; `cargo clippy` clean.
+- [x] **Step 5:** commit "Automations: webhook trigger model, request conditions and placeholders, find_record".
 
 ### Task 2: Storage, keys and admin hook API
 
@@ -139,12 +139,12 @@ to `king_crm/`.
   when the trigger is not webhook. `create`, `replace`, `delete` call `sync` in the same request after commit.
 - Templates: `engine/templates` refuses a webhook trigger (`webhook_in_template`) — webhooks are per company.
 
-- [ ] **Step 1: failing tests** in `tests/webhooks.rs`: `hook_url_exists_only_for_webhook_automations` (create via
+- [x] **Step 1: failing tests** in `tests/webhooks.rs`: `hook_url_exists_only_for_webhook_automations` (create via
   API a webhook automation → GET hook 200 with path starting `/api/v1/hooks/` of 43-char key; replace with
   `record_created` → GET hook 404 and `platform.webhooks` row gone; delete → row gone);
   `rotating_changes_the_key` (path differs; `resolve(old)` none, `resolve(new)` some); `keys_are_per_company`
   (same automation id cannot collide: derive_key differs for different tenant ids — unit test in hooks.rs).
-- [ ] **Step 2:** FAIL. **Step 3:** implement; run prep.sh. **Step 4:** pass. **Step 5:** commit
+- [x] **Step 2:** FAIL. **Step 3:** implement; run prep.sh. **Step 4:** pass. **Step 5:** commit
   "Automations: webhook keys, platform index and admin hook API".
 
 ### Task 3: Running without a record
@@ -170,14 +170,14 @@ to `king_crm/`.
 - `worker`: `pub async fn run_now(state: &AppState, job: Job) -> Option<Outcome>` = existing `process` for a job the
   caller inserted as running (used by Task 4).
 
-- [ ] **Step 1: failing tests** (insert the job row directly, then `worker::run_due`):
+- [x] **Step 1: failing tests** (insert the job row directly, then `worker::run_due`):
   `a_request_creates_a_record_and_notifies` (create_record{current} into orders with `Source::Request` title and
   select-by-label, then `notify` user → record exists, `_createdBy` system, run `ok`, run `request` stored,
   `record_id` = new record); `find_record_updates_the_match_or_stops` (match → set_fields applied; no match →
   `skipped` with remaining actions skipped; two matches → failed `ambiguous`); `request_condition_gates_the_run`
   (false → skipped `condition_false`); `dry_run_with_a_sample_request` (no record created, previews show rendered
   request values).
-- [ ] **Step 2–4:** FAIL → implement (prep.sh) → pass, full `cargo test` green. **Step 5:** commit
+- [x] **Step 2–4:** FAIL → implement (prep.sh) → pass, full `cargo test` green. **Step 5:** commit
   "Automations: webhook jobs run without a record; find_record; request values".
 
 ### Task 4: Ingress endpoint
@@ -196,14 +196,14 @@ method) → IP list → rate (`RateLimiter::check("hook", automation, Limit::per
 `locked_until = now()+120s`, `attempts=1`, `tokio::spawn(worker::run_now)`, `timeout(10s)` on its handle; then the
 run by `job_id` → 200/422/202 bodies from the spec. Responses carry `Cache-Control: no-store`.
 
-- [ ] **Step 1: failing tests** — the five Review Focus items plus: `key_only_post_creates_a_record` (202, then
+- [x] **Step 1: failing tests** — the five Review Focus items plus: `key_only_post_creates_a_record` (202, then
   `run_due` → record exists); `header_check` (missing/wrong → 401, right → 202); `hmac_kc_and_github` (helper
   computes signatures with the `hmac` crate); `ip_list` (test client IP via `x-forwarded-for` with
   `trust_proxy_headers=true` in test config, or a non-matching list → 403); `rate_limit` (perMinute 2 → third 429);
   `wait_mode_returns_the_record` (200 with `record.table/id`; failing action → 422 `failed`);
   `form_and_text_bodies`; `unknown_disabled_wrong_method_all_404_alike` (same status and body);
   `rejections_are_counted` (GET hook shows `today` ≥ 1 and last reason).
-- [ ] **Step 2–4:** FAIL → implement (prep.sh) → pass; full suite, clippy, fmt. **Step 5:** commit
+- [x] **Step 2–4:** FAIL → implement (prep.sh) → pass; full suite, clippy, fmt. **Step 5:** commit
   "Automations: inbound webhook endpoint with key, header and HMAC checks".
 
 ### Task 5: Frontend
@@ -243,3 +243,11 @@ api.md` if it lists routes, `docs/product/requirements.md` (AUTO-8…), `docs/fr
 tick this plan, note in Plan 3 follow-ups that «Публичная форма» remains.
 
 - [ ] write; commit "Docs: inbound webhook trigger (ADR-0026)"; push both repos.
+
+## Progress
+
+- Tasks 1–4 done (king_crm `c7ed28f`, `ab75646`, `191ef01`, `b20dbc1`; 358 backend tests green). Deviations: the hook
+  path is exempt from the CSRF header; `platform.webhooks` key is `(tenant_id, automation_id)`; the first key
+  generation is random (switching an automation away from webhook and back does not revive an old URL); refusals
+  answer `401 unauthenticated`; request conditions use the existing operator names (`icontains`).
+- Task 6: ADR-0026, AUTO-8/9, automations page done; screens.md follows the frontend.
